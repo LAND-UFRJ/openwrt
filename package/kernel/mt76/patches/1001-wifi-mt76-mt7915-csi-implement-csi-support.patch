@@ -1,4 +1,4 @@
-From 4fd62ee3077dd549b57642b61a94d04597f378d7 Mon Sep 17 00:00:00 2001
+From 9a2a0982ba6987b6e8e908596e48d7e0e8168050 Mon Sep 17 00:00:00 2001
 From: Gustavo Curi <gpcuri@land.ufrj.br>
 Date: Mon, 30 Nov 2026 19:44:00 +0000
 Subject: [PATCH 2/3] csi-2512: port patch 1001 (CSI vendor support) to mt76
@@ -133,7 +133,7 @@ index 04788db0..f6a32403 100644
  				   ARRAY_SIZE(mt76_rates));
  	if (ret)
 diff --git a/mt7915/mcu.c b/mt7915/mcu.c
-index 0fb88b34..c5214211 100644
+index 364bf8ef..6d1e343c 100644
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
 @@ -39,6 +39,10 @@ static bool sr_scene_detect = true;
@@ -159,7 +159,7 @@ index 0fb88b34..c5214211 100644
  	case MCU_EXT_EVENT_BCC_NOTIFY:
  		mt7915_mcu_rx_bcc_notify(dev, skb);
  		break;
-@@ -4187,6 +4196,108 @@ out:
+@@ -4183,6 +4192,108 @@ out:
  	return ret;
  }
  

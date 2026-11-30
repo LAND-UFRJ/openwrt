@@ -1,6 +1,6 @@
-From e8e25fd650ca0b0219d32c3e89de43133d248ebe Mon Sep 17 00:00:00 2001
+From 8190930058bbc57ea95ef1cbce0bd1ecb0f37949 Mon Sep 17 00:00:00 2001
 From: Gustavo Curi <gpcuri@land.ufrj.br>
-Date: Mon, 30 Nov 2026 19:44:00 +0000
+Date: Mon, 30 Nov 2026 20:14:19 +0000
 Subject: [PATCH 3/3] csi-2512: port patch 1002 (export ch_bw/data_num)
 
 ---

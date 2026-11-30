@@ -1,4 +1,4 @@
-From d222df6808d64e7545998458636171aacd5c849a Mon Sep 17 00:00:00 2001
+From c60e97e858faf9272bc0994969af95afd4065506 Mon Sep 17 00:00:00 2001
 From: Gustavo Curi <gpcuri@land.ufrj.br>
 Date: Mon, 30 Nov 2026 19:43:34 +0000
 Subject: [PATCH 1/3] csi-2512: port patch 1000 (mtk internal debug tools) to
@@ -18,7 +18,7 @@ Subject: [PATCH 1/3] csi-2512: port patch 1000 (mtk internal debug tools) to
  mt7915/mtk_mcu.c      |   51 +
  mt7915/soc.c          |    7 +
  tools/fwlog.c         |   44 +-
- 13 files changed, 5497 insertions(+), 19 deletions(-)
+ 13 files changed, 5495 insertions(+), 21 deletions(-)
  create mode 100644 mt7915/mt7915_debug.h
  create mode 100644 mt7915/mtk_debugfs.c
  create mode 100644 mt7915/mtk_mcu.c
@@ -284,7 +284,7 @@ index 8eca65e6..665b1d6f 100644
  	mt7915_mac_wtbl_update(dev, idx,
  			       MT_WTBL_UPDATE_ADM_COUNT_CLEAR);
 diff --git a/mt7915/mcu.c b/mt7915/mcu.c
-index c9567aa9..0fb88b34 100644
+index c9567aa9..364bf8ef 100644
 --- a/mt7915/mcu.c
 +++ b/mt7915/mcu.c
 @@ -234,6 +234,11 @@ mt7915_mcu_send_message(struct mt76_dev *mdev, struct sk_buff *skb,
@@ -311,18 +311,25 @@ index c9567aa9..0fb88b34 100644
  {
  #define RED_DISABLE		0
  #define RED_BY_WA_ENABLE	2
-@@ -3608,6 +3616,10 @@ int mt7915_mcu_set_sku_en(struct mt7915_phy *phy)
- 	req.sku_enable = phy->sku_path_en;
+@@ -3596,7 +3604,7 @@ int mt7915_mcu_set_sku_en(struct mt7915_phy *phy)
+ 	};
+ 	int ret;
+ 
+-	req.sku_enable = phy->sku_limit_en;
++	req.sku_enable = dev->dbg.sku_disable ? 0 : phy->sku_limit_en;
+ 	req.format_id = TX_POWER_LIMIT_ENABLE;
+ 
+ 	ret = mt76_mcu_send_msg(&dev->mt76,
+@@ -3605,7 +3613,7 @@ int mt7915_mcu_set_sku_en(struct mt7915_phy *phy)
+ 	if (ret)
+ 		return ret;
+ 
+-	req.sku_enable = phy->sku_path_en;
++	req.sku_enable = dev->dbg.sku_disable ? 0 : phy->sku_path_en;
  	req.format_id = TX_POWER_LIMIT_PATH_ENABLE;
  
-+	pr_info("%s: enable = %d\n", __func__, enable);
-+
-+	req.sku_enable = dev->dbg.sku_disable ? 0 : enable;
-+
  	return mt76_mcu_send_msg(&dev->mt76,
- 				 MCU_EXT_CMD(TX_POWER_FEATURE_CTRL), &req,
- 				 sizeof(req), true);
-@@ -4175,6 +4187,23 @@ out:
+@@ -4175,6 +4183,23 @@ out:
  	return ret;
  }
  
@@ -346,7 +353,7 @@ index c9567aa9..0fb88b34 100644
  int mt7915_mcu_rf_regval(struct mt7915_dev *dev, u32 regidx, u32 *val, bool set)
  {
  	struct {
-@@ -4203,3 +4232,22 @@ int mt7915_mcu_rf_regval(struct mt7915_dev *dev, u32 regidx, u32 *val, bool set)
+@@ -4203,3 +4228,22 @@ int mt7915_mcu_rf_regval(struct mt7915_dev *dev, u32 regidx, u32 *val, bool set)
  
  	return 0;
  }
