@@ -1,6 +1,74 @@
 REQUIRE_IMAGE_METADATA=1
 RAMFS_COPY_BIN='fitblk fit_check_sign'
 
+# TP-Link EX521: two 40 MiB UBI containers, ubi0 = slot A, ubi1 = slot B,
+# selected by the tp_boot_idx U-Boot variable (0 = ubi0, 1 = ubi1).
+ex521_boot_slot() {
+	local arg idx
+
+	for arg in $(cat /proc/cmdline); do
+		case "$arg" in
+		ubi.mtd=ubi0) echo 0; return 0 ;;
+		ubi.mtd=ubi1) echo 1; return 0 ;;
+		esac
+	done
+
+	idx="$(fw_printenv -n tp_boot_idx 2>/dev/null)"
+	case "$idx" in
+	1) echo 1; return 0 ;;
+	0|"") echo 0; return 0 ;;
+	esac
+	return 1
+}
+
+# The first stage U-Boot only boots a slot that has a "uboot" volume, and
+# silently falls back to the other slot when it is missing.
+ex521_keep_stage2() {
+	local src_ubidev="$1" dst_ubidev="$2" src_vol size
+
+	[ -n "$(nand_find_volume "$dst_ubidev" uboot)" ] && return 0
+	src_vol="$(nand_find_volume "$src_ubidev" uboot)"
+	[ -n "$src_vol" ] || return 0
+
+	size="$(cat /sys/class/ubi/$src_vol/data_bytes)"
+	dd if="/dev/$src_vol" of=/tmp/ex521-stage2.bin 2>/dev/null || return 1
+	ubimkvol "/dev/$dst_ubidev" -N uboot -s "$size" || return 1
+	ubiupdatevol "/dev/$(nand_find_volume "$dst_ubidev" uboot)" \
+		/tmp/ex521-stage2.bin
+}
+
+ex521_do_upgrade() {
+	local slot target src dst_ubidev new_idx
+
+	slot="$(ex521_boot_slot)" || {
+		echo "EX521: cannot determine the active boot slot"
+		nand_do_upgrade_failed
+	}
+	case "$slot" in
+	1) target=ubi0; new_idx=0 ;;
+	*) target=ubi1; new_idx=1 ;;
+	esac
+	src="ubi$slot"
+
+	CI_UBIPART="$target"
+	CI_KERNPART="kernel"
+	CI_ROOTPART="rootfs"
+
+	v "EX521: writing the new image to the inactive slot $target"
+	dst_ubidev="$(nand_attach_ubi "$target")" || nand_do_upgrade_failed
+	ex521_keep_stage2 "$(nand_find_ubi "$src")" "$dst_ubidev" ||
+		v "EX521: could not copy the second stage U-Boot"
+
+	nand_do_flash_file "$1" || nand_do_upgrade_failed
+
+	# flip the boot slot only once the image is completely written; keep
+	# settings are restored into the fresh rootfs_data by nand_do_upgrade_success
+	fw_setenv tp_boot_idx "$new_idx" ||
+		v "EX521: failed to set tp_boot_idx=$new_idx"
+
+	nand_do_upgrade_success
+}
+
 asus_initial_setup()
 {
 	# initialize UBI if it's running on initramfs
@@ -99,6 +167,9 @@ platform_do_upgrade() {
 	local board=$(board_name)
 
 	case "$board" in
+	tplink,ex521-v1)
+		ex521_do_upgrade "$1"
+		;;
 	abt,asr3000|\
 	acer,predator-w6x-ubootmod|\
 	asus,zenwifi-bt8-ubootmod|\

@@ -22,6 +22,10 @@ ubootenv_add_nor_default() {
 }
 
 case "$board" in
+tplink,ex521-v1)
+	# single active 128 KiB PEB at offset 0, CRC32 LE header
+	ubootenv_add_mtd "u-boot-env" "0x0" "0x20000" "0x20000"
+	;;
 abt,asr3000|\
 acer,predator-w6x-ubootmod|\
 asus,zenwifi-bt8-ubootmod|\
