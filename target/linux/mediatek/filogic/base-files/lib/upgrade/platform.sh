@@ -4,7 +4,7 @@ RAMFS_COPY_BIN='fitblk fit_check_sign'
 # TP-Link EX521: two 40 MiB UBI containers, ubi0 = slot A, ubi1 = slot B,
 # selected by the tp_boot_idx U-Boot variable (0 = ubi0, 1 = ubi1).
 ex521_boot_slot() {
-	local arg idx
+	local arg
 
 	for arg in $(cat /proc/cmdline); do
 		case "$arg" in
@@ -13,12 +13,13 @@ ex521_boot_slot() {
 		esac
 	done
 
-	idx="$(fw_printenv -n tp_boot_idx 2>/dev/null)"
-	case "$idx" in
-	1) echo 1; return 0 ;;
-	0|"") echo 0; return 0 ;;
+	# U-Boot treats a missing tp_boot_idx as slot A, but only trust the
+	# environment when it can be read at all
+	fw_printenv bootargs >/dev/null 2>&1 || return 1
+	case "$(fw_printenv -n tp_boot_idx 2>/dev/null)" in
+	1) echo 1 ;;
+	*) echo 0 ;;
 	esac
-	return 1
 }
 
 # The first stage U-Boot only boots a slot that has a "uboot" volume, and
