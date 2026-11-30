@@ -1,5 +1,14 @@
+From e8e25fd650ca0b0219d32c3e89de43133d248ebe Mon Sep 17 00:00:00 2001
+From: Gustavo Curi <gpcuri@land.ufrj.br>
+Date: Mon, 30 Nov 2026 19:44:00 +0000
+Subject: [PATCH 3/3] csi-2512: port patch 1002 (export ch_bw/data_num)
+
+---
+ mt7915/vendor.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
 diff --git a/mt7915/vendor.c b/mt7915/vendor.c
-index 98fd9c2..ae051b3 100644
+index 98fd9c2d..ae051b31 100644
 --- a/mt7915/vendor.c
 +++ b/mt7915/vendor.c
 @@ -384,7 +384,14 @@ mt7915_vendor_csi_ctrl_dump(struct wiphy *wiphy, struct wireless_dev *wdev,
@@ -17,3 +26,6 @@ index 98fd9c2..ae051b3 100644
  		    nla_put_u8(skb, MTK_VENDOR_ATTR_CSI_DATA_CH_IDX, csi->pri_ch_idx) ||
  		    nla_put_u8(skb, MTK_VENDOR_ATTR_CSI_DATA_MODE, csi->rx_mode))
  			goto out;
+-- 
+2.43.0
+
