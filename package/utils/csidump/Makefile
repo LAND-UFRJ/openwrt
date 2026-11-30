@@ -8,7 +8,7 @@ PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE.txt
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/MtkWifiRev/MtkCSIdump.git
+PKG_SOURCE_URL:=https://github.com/GustavoCuri1501/MtkCSIdump.git
 PKG_SOURCE_VERSION:=a0ef9806de4d11b5365d48356170ffba478dd081
 PKG_MIRROR_HASH:=skip
 
